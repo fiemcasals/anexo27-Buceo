@@ -70,8 +70,8 @@ function ARevisar({ fila }) {
   return (
     <div className="d-flex flex-column align-items-center gap-1">
       {fila.sin_tocar > 0 && (
-        <Pastilla tono="aviso" titulo="Subidos que nadie tocó">
-          {fila.sin_tocar} sin tocar
+        <Pastilla tono="aviso" titulo="Subidos que nadie revisó">
+          {fila.sin_tocar} {fila.sin_tocar === 1 ? 'no revisado' : 'no revisados'}
         </Pastilla>
       )}
       {fila.pre_revisados > 0 && (
