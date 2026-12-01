@@ -790,19 +790,18 @@ class SupportViewSet(viewsets.ViewSet):
 # ---------------------------------------------------------------------------
 # El plantel del médico
 # ---------------------------------------------------------------------------
-class EsRevisor(permissions.BasePermission):
-    """El médico y los enfermeros auxiliares del §5: los que ven los estudios
-    de todos. El buzo, y también el administrador, reciben 403.
+class VeElPlantel(permissions.BasePermission):
+    """El listado y la ficha: los revisores, y también el administrador, que
+    los ve en sólo lectura y sin los estudios (`armar_ficha(con_estudios=False)`).
+    El buzo recibe 403."""
 
-    Delega en `roles.es_revisor`, que ya resuelve el perfil inexistente (nunca
-    significa "ve todo"). Va siempre junto a `IsAuthenticated`, que responde
-    primero: sin sesión da 401 y no 403.
-    """
-
-    message = 'Sólo el médico y los enfermeros auxiliares ven el plantel.'
+    message = 'Sólo el médico, los enfermeros auxiliares y el administrador ven el plantel.'
 
     def has_permission(self, request, view):
-        return es_revisor(request.user)
+        if es_revisor(request.user):
+            return True
+        perfil = getattr(request.user, 'profile', None)
+        return perfil is not None and perfil.role == 'ADMIN'
 
 
 #: De a cuántas filas se pagina el plantel. DRF no tiene
@@ -877,7 +876,7 @@ class PlantelView(APIView):
     armadas, porque el estado depende de la fecha de hoy y no se guarda.
     """
 
-    permission_classes = [permissions.IsAuthenticated, EsRevisor]
+    permission_classes = [permissions.IsAuthenticated, VeElPlantel]
 
     def _perfiles(self):
         # La receta de `api/fitness.py`. El plantel son los buzos: el médico, los
@@ -926,7 +925,7 @@ class FichaView(APIView):
     listado, así que cuesta un número fijo de consultas.
     """
 
-    permission_classes = [permissions.IsAuthenticated, EsRevisor]
+    permission_classes = [permissions.IsAuthenticated, VeElPlantel]
 
     def get(self, request, pk):
         perfil = (UserProfile.objects
@@ -940,8 +939,11 @@ class FichaView(APIView):
                   .first())
         if perfil is None:
             raise NotFound('No hay ningún buzo con ese número.')
+        # El administrador ve la ficha sin los estudios: sólo el revisor (§5)
+        # abre el archivo y lee los dictámenes.
         return Response(armar_ficha(
-            perfil, _serializers.hoy(), request.user, request=request))
+            perfil, _serializers.hoy(), request.user, request=request,
+            con_estudios=es_revisor(request.user)))
 
 
 # ---------------------------------------------------------------------------

@@ -295,6 +295,11 @@ class FiltrarTests(_Plantel, TestCase):
         self.assertEqual(
             _ids(plantel.filtrar(self.filas, filtro='pendientes')), [5, 6, 7])
 
+    def test_aptos_son_los_de_estado_apto(self):
+        aptos = plantel.filtrar(self.filas, filtro='aptos')
+        self.assertEqual(len(aptos), 2)
+        self.assertTrue(all(f['estado'] == 'APTO' for f in aptos))
+
     def test_todos_o_sin_filtro_no_filtra(self):
         self.assertEqual(plantel.filtrar(self.filas, filtro='todos'), self.filas)
         self.assertEqual(plantel.filtrar(self.filas), self.filas)
@@ -332,15 +337,16 @@ class ContarTests(_Plantel, TestCase):
         self.assertEqual(plantel.contar(del_turno)['aptos'], 1)
         self.assertEqual(plantel.contar(self.filas)['aptos'], 2)
 
-    def test_por_filtro_trae_los_cuatro_conteos(self):
+    def test_por_filtro_trae_los_cinco_conteos(self):
         self.assertEqual(plantel.contar(self.filas)['por_filtro'], {
-            'todos': 8, 'completa': 3, 'incompleta': 5, 'pendientes': 3})
+            'todos': 8, 'completa': 3, 'incompleta': 5, 'pendientes': 3,
+            'aptos': 2})
 
     def test_lista_vacia_da_ceros(self):
         self.assertEqual(plantel.contar([]), {
             'aptos': 0, 'a_revisar': 0, 'vencidos': 0,
             'por_filtro': {'todos': 0, 'completa': 0, 'incompleta': 0,
-                           'pendientes': 0}})
+                           'pendientes': 0, 'aptos': 0}})
 
 
 class OrdenarTests(_Plantel, TestCase):

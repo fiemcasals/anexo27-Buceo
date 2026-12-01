@@ -23,6 +23,10 @@ describe('filtros del plantel en la dirección', () => {
       .toMatchObject({ pagina: 1, filtro: 'todos' })
   })
 
+  it('el filtro de aptos se lee de la dirección', () => {
+    expect(leerFiltros('?filtro=aptos').filtro).toBe('aptos')
+  })
+
   it('el turno "sin" sobrevive, que no es un número', () => {
     expect(leerFiltros('?turno=sin').turno).toBe('sin')
   })

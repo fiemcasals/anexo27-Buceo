@@ -31,6 +31,7 @@ describe('el orden', () => {
   it('el médico entra por la pila rápida y el enfermero por la cruda', () => {
     expect(ordenInicial('DOCTOR')).toBe('pila_rapida')
     expect(ordenInicial('NURSE')).toBe('pila_cruda')
+    expect(ordenInicial('ADMIN')).toBe('apellido')
   })
   it('el de la dirección manda sobre el inicial', () => {
     expect(ordenVigente({ orden: 'apellido' }, 'DOCTOR')).toBe('apellido')

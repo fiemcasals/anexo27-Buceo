@@ -73,6 +73,26 @@ class FichaTests(APITestCase):
             self.client.force_authenticate(usuario)
             self.assertEqual(self.client.get(_url(self.buzo)).status_code, 200)
 
+    def test_el_administrador_ve_la_ficha_sin_los_estudios(self):
+        admin = _revisor('jefe', 'ADMIN')
+        _upload(self.buzo, 'b', VALID_FOR_EVERY_POINT,
+                dictamenes=[('REJECTED', 'DOCTOR')])
+        _upload(self.buzo, 'c', VALID_FOR_EVERY_POINT)
+        self.client.force_authenticate(admin)
+        cuerpo = self.pedir()
+        self.assertEqual(len(cuerpo['estudios']), 8)
+        # El estado se ve; el estudio, no.
+        self.assertEqual(self.estudio(cuerpo, 'b')['estado'], 'REJECTED')
+        self.assertEqual(self.estudio(cuerpo, 'c')['estado'], 'IN_REVIEW')
+        for e in cuerpo['estudios']:
+            self.assertIsNone(e['archivo'])
+            self.assertIsNone(e['bloque'])
+            self.assertIsNone(e['rechazo'])
+            self.assertIsNone(e['revertible_id'])
+            self.assertEqual(e['dictamenes'], [])
+            self.assertEqual(e['observaciones'], [])
+            self.assertFalse(e['espera_dictamen'])
+
     def test_un_perfil_que_no_es_buzo_o_no_existe_da_404(self):
         # El plantel son los buzos: la ficha de un médico no existe.
         self.assertEqual(

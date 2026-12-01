@@ -65,13 +65,16 @@ function TableroSegunElRol({ perfil, onLogout, onReintentar }) {
   return <SinRol onReintentar={onReintentar} onLogout={onLogout} />;
 }
 
-// Las dos pantallas del plantel son sólo del médico y los enfermeros. Un buzo
-// o el administrador que lleguen por la dirección vuelven a la suya; sin perfil,
-// cartel. (El servidor responde 403 de todos modos: esto evita mostrarles una
-// pantalla que sólo va a fallar.)
+// Las dos pantallas del plantel son del médico y los enfermeros, y también del
+// administrador, que las ve en sólo lectura y sin los estudios (el servidor no
+// se los manda). Un buzo que llegue por la dirección vuelve a la suya; sin
+// perfil, cartel. (El servidor responde 403 de todos modos: esto evita
+// mostrarle una pantalla que sólo va a fallar.)
+const VE_EL_PLANTEL = (perfil) => ES_REVISOR(perfil) || perfil?.role === 'ADMIN';
+
 function SoloRevisores({ perfil, onLogout, onReintentar, children }) {
   if (!perfil) return <SinRol onReintentar={onReintentar} onLogout={onLogout} />;
-  if (!ES_REVISOR(perfil)) return <Navigate to="/dashboard" replace />;
+  if (!VE_EL_PLANTEL(perfil)) return <Navigate to="/dashboard" replace />;
   return children;
 }
 

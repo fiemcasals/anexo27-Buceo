@@ -31,6 +31,7 @@ export const FILTROS = [
   { clave: 'completa', rotulo: 'Documentación completa' },
   { clave: 'incompleta', rotulo: 'Documentación incompleta' },
   { clave: 'pendientes', rotulo: 'Pendientes de revisar' },
+  { clave: 'aptos', rotulo: 'Aptos' },
 ]
 
 export const ORDENES = [
@@ -44,8 +45,10 @@ export const ORDENES = [
 ]
 
 /** El orden con el que se entra: el médico a la pila rápida, lo pre-revisado
- *  que espera su firma; el enfermero a la cruda, lo que nadie tocó. */
+ *  que espera su firma; el enfermero a la cruda, lo que nadie tocó; el
+ *  administrador, que no dictamina, por apellido. */
 export function ordenInicial(role) {
+  if (role === 'ADMIN') return 'apellido'
   return role === 'NURSE' ? 'pila_cruda' : 'pila_rapida'
 }
 

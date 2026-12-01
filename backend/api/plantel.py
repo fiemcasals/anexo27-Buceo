@@ -93,7 +93,7 @@ def _subida_mas_vieja(resumen: fitness.DiverSummary):
     return min(subidas) if subidas else None
 
 
-FILTROS = ('todos', 'completa', 'incompleta', 'pendientes')
+FILTROS = ('todos', 'completa', 'incompleta', 'pendientes', 'aptos')
 CRITERIOS = ('apellido', 'ultima_revision', 'pendientes', 'pila_rapida',
              'pila_cruda', 'grado_antiguo', 'grado_moderno')
 
@@ -144,6 +144,8 @@ _PREDICADOS = {
     'completa': _completa,
     'incompleta': lambda fila: not _completa(fila),
     'pendientes': lambda fila: fila['a_revisar'] > 0,
+    # El estado ya viene resuelto por `fitness`: no se vuelve a calcular.
+    'aptos': lambda fila: fila['estado'] == 'APTO',
 }
 
 

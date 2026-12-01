@@ -64,8 +64,27 @@ def _espera(slot, revisor) -> bool:
     return True
 
 
-def armar_ficha(profile, today: date, revisor, request=None) -> dict:
-    """La ficha de `profile`, vista por `revisor` (un `User`)."""
+#: Lo que del punto sólo ve quien revisa: el archivo, lo que se escribió sobre
+#: él y las acciones. El administrador ve el estado y las fechas, no el estudio.
+_SOLO_DEL_REVISOR = {
+    'archivo': None,
+    'observaciones': [],
+    'rechazo': None,
+    'dictamenes': [],
+    'espera_dictamen': False,
+    'revertible_id': None,
+    'bloque': None,
+}
+
+
+def armar_ficha(profile, today: date, revisor, request=None,
+                con_estudios: bool = True) -> dict:
+    """La ficha de `profile`, vista por `revisor` (un `User`).
+
+    Con ``con_estudios=False`` (el administrador) cada punto conserva su estado,
+    sus fechas y si corresponde, pero no el archivo, ni los dictámenes, ni las
+    observaciones, ni nada que permita dictaminar.
+    """
     resumen = fitness.diver_summary(profile, today)
     estado = armar_estado(profile, today, request=request)
     slots = {slot.code: slot for slot in resumen.slots}
@@ -84,6 +103,8 @@ def armar_ficha(profile, today: date, revisor, request=None) -> dict:
                               if _puede_revertir(slot, revisor) else None),
             'dictamenes': _historial(slot),
         })
+        if not con_estudios:
+            estudios[-1].update(_SOLO_DEL_REVISOR)
 
     return {
         **plantel.fila(profile, today),

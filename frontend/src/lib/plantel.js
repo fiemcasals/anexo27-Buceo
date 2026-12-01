@@ -7,7 +7,7 @@
 // El backend normaliza por su cuenta lo que llegue mal; esto es la segunda red,
 // y hace que los controles de la pantalla muestren el estado correcto.
 
-const FILTROS = ['todos', 'completa', 'incompleta', 'pendientes']
+const FILTROS = ['todos', 'completa', 'incompleta', 'pendientes', 'aptos']
 const ORDENES = ['apellido', 'ultima_revision', 'pendientes', 'pila_rapida', 'pila_cruda',
   'grado_antiguo', 'grado_moderno']
 

@@ -347,7 +347,7 @@ const ListadoPlantel = ({ onLogout, perfil }) => {
                role="alert" style={{ margin: '18px 26px 0' }}>
             <span>
               {forbidden
-                ? 'Esta pantalla es sólo para el médico y los enfermeros auxiliares.'
+                ? 'Esta pantalla es sólo para el médico, los enfermeros auxiliares y el administrador.'
                 : mensajeDelFallo(fallo, 'No se pudo cargar el listado.')}
             </span>
             {!forbidden && (

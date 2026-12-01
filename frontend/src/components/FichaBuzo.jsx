@@ -467,7 +467,7 @@ const FichaBuzo = ({ onLogout, perfil }) => {
                 {fallo.response?.status === 404
                   ? 'No hay ningún buzo con ese número.'
                   : fallo.response?.status === 403
-                    ? 'Esta pantalla es sólo para el médico y los enfermeros auxiliares.'
+                    ? 'Esta pantalla es sólo para el médico, los enfermeros auxiliares y el administrador.'
                     : mensajeDelFallo(fallo, 'No se pudo cargar la ficha.')}
               </span>
               {fallo.response?.status !== 404 && fallo.response?.status !== 403 && (
@@ -499,6 +499,13 @@ const FichaBuzo = ({ onLogout, perfil }) => {
                   <Contadores ficha={ficha} />
                 </div>
               </div>
+
+              {role === 'ADMIN' && (
+                <div className="alert alert-secondary py-2" role="status" style={{ fontSize: '13px' }}>
+                  Se ve el estado de cada estudio. Los estudios en sí, los dictámenes y
+                  las observaciones son sólo del médico y los enfermeros auxiliares.
+                </div>
+              )}
 
               <div className="bg-white" style={{
                 borderRadius: '12px', overflow: 'hidden',

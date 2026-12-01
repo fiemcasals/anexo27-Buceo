@@ -61,6 +61,14 @@ const BarraLateral = ({ role, onLogout }) => {
           <span>{principal.texto}</span>
         </Link>
         {role === 'ADMIN' && (
+          <Link to="/plantel"
+                className={`nav-link d-flex align-items-center${pathname === '/plantel' || pathname.startsWith('/plantel/') ? ' active' : ''}`}
+                onClick={cerrarElMenu}>
+            <i className="bi bi-clipboard2-pulse me-3"></i>
+            <span>Estudios médicos</span>
+          </Link>
+        )}
+        {role === 'ADMIN' && (
           <Link to="/usuarios" className={clase('/usuarios')} onClick={cerrarElMenu}>
             <i className="bi bi-people me-3"></i>
             <span>Usuarios</span>

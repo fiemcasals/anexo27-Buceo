@@ -107,7 +107,7 @@ class _ConPlantel(APITestCase):
 # --------------------------------------------------------------------------
 # Quién entra
 # --------------------------------------------------------------------------
-class SoloLosRevisoresEntranTests(_ConPlantel):
+class QuienEntraTests(_ConPlantel):
     def test_el_buzo_recibe_403(self):
         self.client.force_authenticate(self.buzo)
         self.assertEqual(self.client.get(URL).status_code, 403)
@@ -117,11 +117,10 @@ class SoloLosRevisoresEntranTests(_ConPlantel):
             self.client.force_authenticate(u)
             self.assertEqual(self.client.get(URL).status_code, 200)
 
-    def test_el_administrador_no_entra(self):
-        # El §5 le da el plantel al médico y a los enfermeros; el administrador
-        # designa roles, no revisa estudios.
+    def test_el_administrador_ve_el_listado(self):
+        # Lo ve en sólo lectura; los estudios se le ocultan en la ficha.
         self.client.force_authenticate(self.admin)
-        self.assertEqual(self.client.get(URL).status_code, 403)
+        self.assertEqual(self.client.get(URL).status_code, 200)
 
     def test_sin_sesion_recibe_401_y_no_403(self):
         # El frontend manda al login con el 401 y muestra un mensaje con el 403.
@@ -214,6 +213,7 @@ class QueryStringTests(_ConPlantel):
     def test_filtro_valido_filtra(self):
         self.assertEqual(self.apellidos(filtro='pendientes'), ['Pérez'])
         self.assertEqual(self.apellidos(filtro='completa'), ['Gómez'])
+        self.assertEqual(self.apellidos(filtro='aptos'), ['Gómez'])
         self.assertEqual(self.apellidos(filtro='incompleta'),
                          ['Alonso', 'Pérez', 'Vega', 'Zapata'])
 
@@ -340,7 +340,7 @@ class LosContadoresRecalculanTests(_ConPlantel):
         self.assertEqual((c['aptos'], c['a_revisar'], c['vencidos']), (1, 1, 0))
         self.assertEqual(c['por_filtro'],
                          {'todos': 5, 'completa': 1, 'incompleta': 4,
-                          'pendientes': 1})
+                          'pendientes': 1, 'aptos': 1})
 
     def test_el_turno_cambia_los_numeros_de_arriba(self):
         # Del turno 2 nadie está apto ni espera revisión; del 1, uno y uno.
