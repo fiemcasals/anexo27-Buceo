@@ -1114,25 +1114,54 @@ class BuzoAdminView(APIView):
 
 class ResumenCursosAdminView(APIView):
     """`GET /api/admin/cursos/resumen/`: cuantos buzos tienen cada curso, para
-    el grafico del administrador, con quienes son."""
+    el grafico del administrador, con quienes son, su año del CBSFBE y su grupo.
+
+    `?grupo=<codigo>` (o `sin`, los que no tienen grupo) restringe todo el
+    resumen a los buzos de ese grupo. `grupos` cuenta siempre sobre el total,
+    para que los botones del filtro muestren cuantos hay en cada uno."""
 
     permission_classes = [permissions.IsAuthenticated, EsElAdministrador]
 
     def get(self, request):
-        perfiles = list(UserProfile.objects.filter(role='USER')
-                        .select_related('user')
-                        .order_by('user__last_name', 'user__first_name'))
+        from users import grupos
+        todos = list(UserProfile.objects.filter(role='USER')
+                     .select_related('user')
+                     .order_by('user__last_name', 'user__first_name'))
+        # El grupo sale del año, como en el perfil del buzo (serializers).
+        grupo = {p.pk: grupos.grupo_de(p.basic_course_year) for p in todos}
+
+        pedido = request.query_params.get('grupo') or None
+        if pedido == 'sin':
+            perfiles = [p for p in todos if grupo[p.pk] is None]
+        elif pedido in grupos.GRUPOS:
+            perfiles = [p for p in todos if grupo[p.pk] == pedido]
+        else:
+            pedido = None
+            perfiles = todos
+
+        def buzo(p):
+            return {'id': p.user_id,
+                    'nombre': _serializers.nombre_para_mostrar(p.user, p),
+                    'anio_cbsfbe': p.basic_course_year,
+                    'grupo': grupos.descripcion(grupo[p.pk])}
+
         cursos = []
         for valor, etiqueta in UserProfile.COURSE_CHOICES:
             quienes = [p for p in perfiles if valor in (p.courses or [])]
             cursos.append({
                 'valor': valor, 'etiqueta': etiqueta, 'cantidad': len(quienes),
-                'buzos': [{'id': p.user_id,
-                           'nombre': _serializers.nombre_para_mostrar(p.user, p)}
-                          for p in quienes],
+                'buzos': [buzo(p) for p in quienes],
             })
         return Response({
+            'grupo': pedido,
             'total_buzos': len(perfiles),
             'sin_cursos': sum(1 for p in perfiles if not (p.courses or [])),
             'cursos': cursos,
+            'buzos': [buzo(p) for p in perfiles],
+            'grupos': [
+                {**grupos.descripcion(codigo),
+                 'cantidad': sum(1 for p in todos if grupo[p.pk] == codigo)}
+                for codigo in grupos.GRUPOS
+            ],
+            'sin_grupo': sum(1 for p in todos if grupo[p.pk] is None),
         })

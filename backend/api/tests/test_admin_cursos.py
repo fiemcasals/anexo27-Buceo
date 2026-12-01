@@ -37,6 +37,37 @@ class AdminCursosTests(APITestCase):
         self.assertEqual(por[self.valores[1]]['cantidad'], 1)
         self.assertEqual(len(r.data['cursos']), len(self.valores))
 
+    def test_resumen_trae_el_anio_y_el_grupo_de_cada_buzo(self):
+        UserProfile.objects.filter(user=self.b1).update(basic_course_year=2015)
+        r = _c(self.admin).get('/api/admin/cursos/resumen/')
+        por = {b['id']: b for b in r.data['buzos']}
+        self.assertEqual(por[self.b1.pk]['anio_cbsfbe'], 2015)
+        self.assertEqual(por[self.b1.pk]['grupo']['codigo'], 'INMORTALES')
+        self.assertIsNone(por[self.b2.pk]['anio_cbsfbe'])
+        self.assertIsNone(por[self.b2.pk]['grupo'])
+        grupos = {g['codigo']: g['cantidad'] for g in r.data['grupos']}
+        self.assertEqual(grupos['INMORTALES'], 1)
+        self.assertEqual(r.data['sin_grupo'], 2)
+
+    def test_filtrar_por_grupo_restringe_el_resumen(self):
+        UserProfile.objects.filter(user=self.b1).update(basic_course_year=2015)
+        c = _c(self.admin)
+        r = c.get('/api/admin/cursos/resumen/?grupo=INMORTALES')
+        self.assertEqual(r.data['grupo'], 'INMORTALES')
+        self.assertEqual(r.data['total_buzos'], 1)
+        self.assertEqual([b['id'] for b in r.data['buzos']], [self.b1.pk])
+        por = {x['valor']: x for x in r.data['cursos']}
+        self.assertEqual(por[self.valores[0]]['cantidad'], 1)
+        # Los contadores de los botones siguen siendo sobre todos.
+        self.assertEqual(r.data['sin_grupo'], 2)
+
+        r = c.get('/api/admin/cursos/resumen/?grupo=sin')
+        self.assertEqual({b['id'] for b in r.data['buzos']}, {self.b2.pk, self.b3.pk})
+
+        r = c.get('/api/admin/cursos/resumen/?grupo=inventado')
+        self.assertIsNone(r.data['grupo'])
+        self.assertEqual(r.data['total_buzos'], 3)
+
     def test_perfil_del_buzo_marca_los_cursos_hechos(self):
         r = _c(self.admin).get(f'/api/admin/buzos/{self.b1.pk}/')
         self.assertEqual(r.status_code, 200)
